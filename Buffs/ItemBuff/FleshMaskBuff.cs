@@ -10,12 +10,9 @@ namespace JoJoStands.Buffs.ItemBuff
         {
             Main.buffNoTimeDisplay[Type] = false;
         }
-
         public override void UpdateBuffOnPlayer(Player player)
         {
-            CreamStarterPlayer csPlayer = player.GetModPlayer<CreamStarterPlayer>();
-            int idx = CreamStarterTuning.TierIndex(csPlayer.ActiveFleshMaskTier);
-            player.aggro -= CreamStarterTuning.FleshMaskAggroReductionByTier[idx];
+            // Handled dynamically in CreamStarterPlayer.PreUpdate with distance-based enemy detection radius.
         }
     }
 }

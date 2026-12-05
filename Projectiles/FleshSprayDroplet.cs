@@ -14,17 +14,17 @@ namespace JoJoStands.Projectiles
     {
         public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.WaterStream;
 
-        private static readonly Color SkinLight = new Color(242, 198, 164);
-        private static readonly Color SkinMid = new Color(224, 168, 134);
-        private static readonly Color SkinDark = new Color(196, 132, 106);
-        private static readonly Color MeatFleck = new Color(175, 88, 86);
+        // Pure warm skin palette (zero purple, R > G >> B)
+        private static readonly Color SkinLight = new Color(252, 222, 194);
+        private static readonly Color SkinPeach = new Color(244, 196, 164);
+        private static readonly Color SkinWarm  = new Color(232, 180, 146);
 
         private int _maxUpdates = 20;
 
         public override void SetDefaults()
         {
-            Projectile.width = 18;
-            Projectile.height = 18;
+            Projectile.width = 16;
+            Projectile.height = 16;
             Projectile.friendly = true;
             Projectile.DamageType = DamageClass.Generic;
             Projectile.penetrate = 1;
@@ -50,26 +50,23 @@ namespace JoJoStands.Projectiles
                 Projectile.timeLeft = _maxUpdates;
             }
 
-            Projectile.velocity *= 0.985f;
-            Projectile.velocity.Y += 0.08f;
+            Projectile.velocity *= 0.975f;
 
             float lifeProgress = 1f - (Projectile.timeLeft / (float)Math.Max(1, _maxUpdates));
-            float puffScale = MathHelper.Lerp(0.85f, 1.95f, lifeProgress);
+            float sprayScale = MathHelper.Lerp(0.85f, 1.85f, lifeProgress);
 
-            for (int i = 0; i < 2; i++)
-            {
-                Color tone = Main.rand.NextBool(3) ? SkinLight : (Main.rand.NextBool() ? SkinMid : SkinDark);
-                Vector2 offset = new Vector2(Main.rand.NextFloat(-4f, 4f), Main.rand.NextFloat(-4f, 4f));
-                int d = Dust.NewDust(Projectile.position + offset, Projectile.width, Projectile.height, DustID.TintableDust,
-                    Projectile.velocity.X * 0.45f, Projectile.velocity.Y * 0.45f, 65, tone, puffScale);
-                Main.dust[d].noGravity = true;
-            }
+            // Fast, expanding skin-colored cream aerosol mist
+            Color skinColor = Main.rand.NextBool(3) ? SkinLight : (Main.rand.NextBool() ? SkinPeach : SkinWarm);
+            Vector2 offset = Main.rand.NextVector2Circular(2.5f, 2.5f);
+            int spray = Dust.NewDust(Projectile.position + offset, Projectile.width, Projectile.height, DustID.TintableDust,
+                Projectile.velocity.X * 0.35f, Projectile.velocity.Y * 0.35f, 25, skinColor, sprayScale);
+            Main.dust[spray].noGravity = true;
 
-            if (Main.rand.NextBool(4))
+            if (Main.rand.NextBool(2))
             {
-                int fleck = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.TintableDust,
-                    Projectile.velocity.X * 0.6f, Projectile.velocity.Y * 0.6f, 30, MeatFleck, 0.85f);
-                Main.dust[fleck].noGravity = false;
+                int mist = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.TintableDust,
+                    Projectile.velocity.X * 0.2f, Projectile.velocity.Y * 0.2f, 35, SkinLight, sprayScale * 0.75f);
+                Main.dust[mist].noGravity = true;
             }
         }
 
@@ -113,9 +110,9 @@ namespace JoJoStands.Projectiles
         {
             for (int i = 0; i < 4; i++)
             {
-                Color tone = Main.rand.NextBool() ? SkinMid : SkinLight;
+                Color tone = Main.rand.NextBool() ? SkinLight : SkinPeach;
                 int d = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.TintableDust,
-                    Main.rand.NextFloat(-1.8f, 1.8f), Main.rand.NextFloat(-1.8f, 1.8f), 50, tone, 1.15f);
+                    Main.rand.NextFloat(-1.2f, 1.2f), Main.rand.NextFloat(-1.2f, 1.2f), 30, tone, 1.15f);
                 Main.dust[d].noGravity = true;
             }
         }

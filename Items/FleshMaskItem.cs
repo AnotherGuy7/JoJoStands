@@ -52,13 +52,13 @@ namespace JoJoStands.Items
             player.GetModPlayer<CreamStarterPlayer>().ApplyFleshMaskTier(Math.Clamp(MaskTier, 1, 4));
             return true;
         }
-
         public override void ModifyTooltips(List<TooltipLine> tooltips)
         {
             int idx = CreamStarterTuning.TierIndex(MaskTier);
             int seconds = CreamStarterTuning.FleshMaskDurationTicksByTier[idx] / 60;
             int pct = (int)(CreamStarterTuning.FleshMaskStrengthByTier[idx] * 100f);
-            tooltips.Add(new TooltipLine(Mod, "MaskTier", $"Crafted at Tier {Math.Clamp(MaskTier, 1, 4)}: -{pct}% enemy aggro for {seconds}s")
+            float radiusTiles = CreamStarterTuning.FleshMaskDetectionRadiusTilesByTier[idx];
+            tooltips.Add(new TooltipLine(Mod, "MaskTier", $"Crafted at Tier {Math.Clamp(MaskTier, 1, 4)}: Disguises presence (-{pct}% enemy aggro) for {seconds}s.\nEnemies spot you if you get closer than {radiusTiles:0} tiles!")
             {
                 OverrideColor = new Color(255, 185, 175)
             });

@@ -40,10 +40,10 @@ namespace JoJoStands.Players
         public float Deployed { get; private set; } = 0f;
         public int CurrentStandTier { get; private set; } = 1;
         public float TotalPool => CreamStarterTuning.PoolMaxByTier[CreamStarterTuning.TierIndex(CurrentStandTier)];
-
         public bool IsOverdrawing { get; private set; }
         public bool IsLiquefyActive { get; private set; }
         public bool IsLiquefied => IsLiquefyActive || _compressedInGap;
+        public bool IsFleshMaskSpotted { get; private set; }
 
         public int SeverCooldown { get; private set; }
         public int FleshMaskCooldown { get; private set; }
@@ -77,6 +77,8 @@ namespace JoJoStands.Players
         private float _lastHeldEffectiveness = 1f;
         private bool _rmbActiveLastTick = false;
         private int _syncFleshTimer = 0;
+        private bool _wasFleshMaskSpotted = false;
+        private int _spottedAlertCooldown = 0;
 
         private readonly List<int> _attachedFaceCoverNpcs = new List<int>();
 
@@ -144,9 +146,12 @@ namespace JoJoStands.Players
             if (SeverCooldown > 0) SeverCooldown--;
             if (FleshMaskCooldown > 0) FleshMaskCooldown--;
             if (FleshPatchCooldown > 0) FleshPatchCooldown--;
-
             if (_heldCreamStarterFrames > 0)
                 _heldCreamStarterFrames--;
+            if (_spottedAlertCooldown > 0)
+                _spottedAlertCooldown--;
+
+            UpdateFleshMaskDisguise();
 
             if (_rmbActiveLastTick && (!Main.mouseRight || Player.whoAmI != Main.myPlayer || Player.HeldItem.type != ModContent.ItemType<CreamStarterItem>()))
             {
@@ -236,6 +241,16 @@ namespace JoJoStands.Players
                 Player.width = 12;
                 Player.height = 12;
                 Player.stairFall = true;
+            }
+        }
+        public override void DrawEffects(PlayerDrawSet drawInfo, ref float r, ref float g, ref float b, ref float a, ref bool fullBright)
+        {
+            if (Player.HasBuff(ModContent.BuffType<FleshMaskBuff>()) && !IsFleshMaskSpotted)
+            {
+                a *= 0.65f;
+                r *= 0.95f;
+                g *= 0.88f;
+                b *= 0.88f;
             }
         }
 
@@ -338,7 +353,7 @@ namespace JoJoStands.Players
             for (int i = 0; i < 3; i++)
             {
                 Vector2 mistVel = vel * Main.rand.NextFloat(0.45f, 0.85f);
-                int d = Dust.NewDust(nozzlePos - new Vector2(4f), 8, 8, DustID.TintableDust, mistVel.X, mistVel.Y, 60, SkinDustLight, 1.15f);
+                int d = Dust.NewDust(nozzlePos - new Vector2(4f), 8, 8, DustID.TintableDust, mistVel.X, mistVel.Y, 25, new Color(252, 222, 194), 1.15f);
                 Main.dust[d].noGravity = true;
             }
 
@@ -613,6 +628,55 @@ namespace JoJoStands.Players
                         SendFaceCoverPacket(npcId, gNpc.FaceCoverTier, gNpc.FaceCoverEffectiveness, gNpc.FaceCoverFromReserve, attach: true, gNpc.FaceCoverTimeoutRemaining);
                 }
             }
+        }
+
+        private void UpdateFleshMaskDisguise()
+        {
+            if (!Player.HasBuff(ModContent.BuffType<FleshMaskBuff>()))
+            {
+                IsFleshMaskSpotted = false;
+                _wasFleshMaskSpotted = false;
+                return;
+            }
+
+            int idx = CreamStarterTuning.TierIndex(ActiveFleshMaskTier);
+            float detectionRadiusPx = CreamStarterTuning.FleshMaskDetectionRadiusTilesByTier[idx] * 16f;
+
+            bool enemyNearby = false;
+            for (int n = 0; n < Main.maxNPCs; n++)
+            {
+                NPC npc = Main.npc[n];
+                if (npc.active && !npc.friendly && npc.lifeMax > 5 && !npc.immortal && !npc.dontTakeDamage)
+                {
+                    if (Vector2.Distance(Player.Center, npc.Center) <= detectionRadiusPx)
+                    {
+                        enemyNearby = true;
+                        break;
+                    }
+                }
+            }
+
+            if (enemyNearby)
+            {
+                IsFleshMaskSpotted = true;
+                if (!_wasFleshMaskSpotted && _spottedAlertCooldown <= 0)
+                {
+                    _spottedAlertCooldown = 75;
+                    SoundEngine.PlaySound(SoundID.DoubleJump with { Volume = 0.35f, Pitch = 0.6f }, Player.Center);
+                    for (int i = 0; i < 7; i++)
+                    {
+                        int d = Dust.NewDust(Player.TopLeft - new Vector2(0f, 10f), Player.width, 8, DustID.Torch, 0f, -1.2f, 0, default, 1.15f);
+                        Main.dust[d].noGravity = true;
+                    }
+                }
+            }
+            else
+            {
+                IsFleshMaskSpotted = false;
+                Player.aggro -= CreamStarterTuning.FleshMaskAggroReductionByTier[idx];
+            }
+
+            _wasFleshMaskSpotted = enemyNearby;
         }
 
         private void ReleaseAllFaceCovers()

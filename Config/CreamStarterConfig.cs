@@ -56,7 +56,6 @@ namespace JoJoStands.Config
         public const int SeverCooldownTicks = 10 * 60;
         public const float SeverDamageCutRatio = 0.25f;
         public const int SeverDebuffTicks = 12 * 60;
-
         // 4. Flesh Mask (Special hold, no enemy in range)
         public const int MaskIntentGraceTicks = 14;
         public const int FleshMaskChannelTicks = 45;
@@ -65,6 +64,7 @@ namespace JoJoStands.Config
         public static readonly int[] FleshMaskDurationTicksByTier = { 60 * 60, 75 * 60, 90 * 60, 120 * 60 };
         public static readonly float[] FleshMaskStrengthByTier = { 0.20f, 0.30f, 0.40f, 0.50f };
         public static readonly int[] FleshMaskAggroReductionByTier = { 200, 300, 400, 500 };
+        public static readonly float[] FleshMaskDetectionRadiusTilesByTier = { 16f, 13f, 10f, 7f };
 
         // 5. Flesh Patch (Second Special tap)
         public static readonly float[] PatchHealRatioByTier = { 0.10f, 0.15f, 0.20f, 0.25f };

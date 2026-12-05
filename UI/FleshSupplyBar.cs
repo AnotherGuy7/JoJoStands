@@ -71,7 +71,6 @@ namespace JoJoStands.UI
             CreamStarterPlayer cs = Main.LocalPlayer.GetModPlayer<CreamStarterPlayer>();
             return cs.HasCreamStarterEquippedOut() || Main.LocalPlayer.HeldItem.type == ModContent.ItemType<CreamStarterItem>();
         }
-
         public override void OnInitialize()
         {
             _canister = new FleshSupplyCanisterElement();
@@ -92,13 +91,13 @@ namespace JoJoStands.UI
         private const int TexWidth = 28;
         private const int TexHeight = 45;
         // 0-indexed bounds inside the 28x45 sprite:
-        // Cropped 1 more pixel from left: index 9 (10th pixel from left)
-        // Ends 8th from right = index 20 -> width = 11
+        // Cropped 2 pixels from left: index 11 (12th pixel from left)
+        // Ends 8th from right = index 20 -> width = 9
         // 15th pixel from top = index 14
         // Ends 9th from bottom = index 36 -> height = 22
-        private const int FillLeft = 9;
+        private const int FillLeft = 11;
         private const int FillTop = 14;
-        private const int FillWidth = 11;
+        private const int FillWidth = 9;
         private const int FillHeight = 22;
 
         private bool _dragging;
@@ -122,7 +121,6 @@ namespace JoJoStands.UI
             base.Update(gameTime);
             if (ContainsPoint(Main.MouseScreen))
                 Main.LocalPlayer.mouseInterface = true;
-
             if (_dragging)
             {
                 float newX = Math.Clamp(Main.mouseX - _dragOffset.X, 0f, Math.Max(0f, Main.screenWidth - Width.Pixels));
@@ -174,10 +172,10 @@ namespace JoJoStands.UI
 
             bool overdrawing = cs.IsOverdrawing;
             float pulse = (float)(Math.Sin(Main.GameUpdateCount * 0.25f) * 0.5 + 0.5);
-            // Stand-authentic creamy flesh palette
-            Color reserveFlesh = new Color(242, 168, 178);
-            Color deployedFleshBase = new Color(176, 96, 110);
-            Color deployedFleshStripe = new Color(255, 212, 220);
+            // Natural warm skin flesh palette
+            Color reserveFlesh = new Color(244, 196, 164);
+            Color deployedFleshBase = new Color(188, 128, 104);
+            Color deployedFleshStripe = new Color(255, 230, 208);
 
             int reservePx = (int)Math.Round(screenFillH * reserveRatio);
             int deployedPx = (int)Math.Round(screenFillH * deployedRatio);
