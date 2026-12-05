@@ -34,6 +34,7 @@ namespace JoJoStands.Items
         /// </summary>
         public virtual float StandTierDisplayScaleOffset { get; } = 0f;
         public virtual Color StandTierDisplayColor { get; } = Color.White;
+        public virtual bool TakesMinionSlot => true;
         public static Texture2D standTierNumerals;
 
         private readonly Point StandTierNumeralSize = new Point(26, 20); 

@@ -23,7 +23,7 @@ namespace JoJoStands.Projectiles.PlayerStands.Echoes
 
         public override string Texture
         {
-            get { return Mod.Name + "/Items/EchoesAct0"; }
+            get { return Mod.Name + "/Items/EchoesACT0"; }
         }
 
         private bool thrown = false;

@@ -1772,14 +1772,6 @@ namespace JoJoStands
                     return;
                 }
             }
-
-            if (Player.maxMinions - Player.slotsMinions < 1)
-            {
-                Main.NewText(Language.GetText("Mods.JoJoStands.MiscText.StandSlotFullMinions").Value, Color.Red);
-                standOut = false;
-                return;
-            }
-
             if (!(inputItem.ModItem is StandItemClass))
             {
                 Main.NewText(Language.GetText("Mods.JoJoStands.MiscText.StandSlotSummonError").Value, Color.Red);
@@ -1787,6 +1779,12 @@ namespace JoJoStands
             }
 
             StandItemClass standItem = inputItem.ModItem as StandItemClass;
+            if (standItem.TakesMinionSlot && Player.maxMinions - Player.slotsMinions < 1)
+            {
+                Main.NewText(Language.GetText("Mods.JoJoStands.MiscText.StandSlotFullMinions").Value, Color.Red);
+                standOut = false;
+                return;
+            }
 
             standOut = true;
             standTier = standItem.StandTier;

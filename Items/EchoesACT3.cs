@@ -15,6 +15,7 @@ namespace JoJoStands.Items
         public override int StandTier => 4;
         public override int StandTierDisplayOffset => -1;
         public override Color StandTierDisplayColor => Color.LightGreen;
+        public override string Texture => Mod.Name + "/Items/EchoesACT3";
 
         public override void SetStaticDefaults()
         {

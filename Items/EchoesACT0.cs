@@ -17,7 +17,7 @@ namespace JoJoStands.Items
         public override Color StandTierDisplayColor => Color.LightGreen;
         public override string Texture
         {
-            get { return Mod.Name + "/Items/EchoesAct0"; }
+            get { return Mod.Name + "/Items/EchoesACT0"; }
         }
 
         public override void SetStaticDefaults()
